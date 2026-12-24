@@ -1,29 +1,27 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/Providers";
+import "./fonts.css";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "vietnamese"] });
-const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin", "vietnamese"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "vietnamese"] });
-
 export const metadata: Metadata = {
-  title: "Vu Huynh Anh Tuan | Full-stack Developer",
+  title: "Vũ Huỳnh Anh Tuấn, web and mobile developer",
   description:
-    "Portfolio of Vu Huynh Anh Tuan, a full-stack and mobile developer in Ho Chi Minh City building with Next.js, React Native, Expo and Supabase.",
+    "Portfolio of Vu Huynh Anh Tuan, a final-year IT student in Ho Chi Minh City who builds web and mobile apps with Next.js, React Native and Postgres.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6ecf3" },
+    { media: "(prefers-color-scheme: dark)", color: "#360408" },
+  ],
 };
 
 // Runs before first paint so the saved (or system) theme doesn't flash.
-const themeScript = `try{var t=localStorage.getItem("theme");if(!t){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("theme");if(!t){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      suppressHydrationWarning
-      className={`${inter.variable} ${space.variable} ${jetbrains.variable}`}
-    >
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

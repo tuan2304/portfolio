@@ -1,327 +1,340 @@
 export type Lang = "en" | "vi";
 
-type ProjectText = { name: string; tagline: string; bullets: string[] };
+export type Shot = { src: string; alt: Record<Lang, string> };
 
-export type Project = {
-  id: string;
-  repo: string;
-  demo?: string;
-  period: string;
-  team: boolean;
-  stack: string[];
-  featured?: boolean;
-  text: Record<Lang, ProjectText>;
+const shot = (file: string, en: string, vi: string): Shot => ({ src: `/shots/${file}.webp`, alt: { en, vi } });
+
+type FeaturedText = {
+  tagline: string;
+  body: string;
+  points: string[];
+  /** Label of the button that turns the print over. */
+  flip: string;
+  backTitle: string;
+  /** Written on the back of the print, as steps. SportArena shows code instead. */
+  backSteps?: string[];
 };
 
-export const projects: Project[] = [
+export type Featured = {
+  id: string;
+  name: string;
+  period: string;
+  repo: string;
+  demo?: string;
+  stack: string[];
+  /** How the print is laid out, like choosing a layout at a real booth. */
+  layout: "four" | "one-three";
+  shots: Shot[];
+  backCode?: string;
+  text: Record<Lang, FeaturedText>;
+};
+
+export const featured: Featured[] = [
   {
     id: "sportarena",
+    name: "SportArena",
+    period: "09/2026",
     repo: "https://github.com/tuan2304/sportarena",
     demo: "https://pickleball-booking-mu-three.vercel.app",
-    period: "Sep 2026 – Present",
-    team: false,
-    featured: true,
-    stack: [
-      "Next.js 16",
-      "React 19",
-      "Tailwind v4",
-      "Expo",
-      "Supabase",
-      "PostgreSQL",
-      "PayOS",
-      "Vitest",
-      "Playwright",
+    stack: ["Next.js 16", "React 19", "Tailwind v4", "Expo", "Supabase", "PostgreSQL", "PayOS", "Vitest", "Playwright"],
+    layout: "four",
+    shots: [
+      shot("sportarena-home", "SportArena home page", "Trang chủ SportArena"),
+      shot("sportarena-clubs", "List of sports venues with search and filters", "Danh sách cụm sân có tìm kiếm và bộ lọc"),
+      shot("sportarena-matches", "Open matches looking for players", "Các kèo đang tìm người chơi"),
+      shot("sportarena-night", "SportArena home page in dark mode", "Trang chủ SportArena ở giao diện tối"),
+    ],
+    backCode: `alter table bookings
+  add constraint no_overlap
+  exclude using gist (
+    court_id with =,
+    tstzrange(starts_at, ends_at)
+      with &&
+  );`,
+    text: {
+      en: {
+        tagline: "Book a sports court, or find people to play with. Built alone.",
+        body: "A web app and an Expo mobile app on one Supabase database. Players hold a slot for 15 minutes and pay the deposit by VietQR; the money goes straight to the court owner.",
+        points: [
+          "Two people can't book the same hour: Postgres itself rejects the second one.",
+          "Row Level Security on every table, with its own SQL tests.",
+          "More than 400 Vitest tests, plus Playwright runs on every push.",
+        ],
+        flip: "Turn over to see the code",
+        backTitle: "The rule that stops double bookings (simplified)",
+      },
+      vi: {
+        tagline: "Đặt sân thể thao, hoặc tìm người chơi cùng. Tự làm một mình.",
+        body: "Web và app Expo dùng chung một database Supabase. Người chơi giữ chỗ 15 phút rồi cọc bằng VietQR, tiền về thẳng tài khoản chủ sân.",
+        points: [
+          "Hai người không thể đặt trùng giờ: chính Postgres từ chối người đến sau.",
+          "Mọi bảng đều có Row Level Security, kèm bộ test SQL riêng.",
+          "Hơn 400 test Vitest, thêm Playwright chạy ở mỗi lần push.",
+        ],
+        flip: "Lật ảnh xem code",
+        backTitle: "Ràng buộc chặn đặt trùng giờ (rút gọn)",
+      },
+    },
+  },
+  {
+    id: "my-company",
+    name: "My Company",
+    period: "11/2026",
+    repo: "https://github.com/tuan2304/my-company",
+    stack: ["Next.js 16", "React 19", "Node.js", "Claude Code", "Git worktree"],
+    layout: "one-three",
+    shots: [
+      shot("mycompany-office", "Pixel-art office where AI staff sit at their desks", "Văn phòng pixel, nhân viên AI ngồi ở bàn làm việc"),
+      shot("mycompany-request", "Window for describing a new piece of work", "Cửa sổ mô tả một công việc mới"),
+      shot("mycompany-report", "Result report waiting for approval", "Báo cáo kết quả đang chờ duyệt"),
+      shot("mycompany-night", "The same office at night", "Văn phòng đó vào ban đêm"),
     ],
     text: {
       en: {
-        name: "SportArena",
-        tagline: "Court booking and matchmaking platform, built solo.",
-        bullets: [
-          "Next.js 16 web app and an Expo / React Native mobile app that share the same core booking flows.",
-          "Supabase Postgres schema with Row Level Security on every table. Double bookings are blocked by an exclusion constraint, pg_cron releases expired 15-minute slot holds, and Realtime keeps calendars, matches and chat in sync.",
-          "VietQR deposits through PayOS v2 with webhook confirmation; owner payment keys are encrypted before storage.",
-          "150+ Vitest tests, SQL tests for RLS policies and Playwright end-to-end suites running in GitHub Actions. Bilingual (VI/EN), light and dark UI.",
+        tagline: "A small software company staffed by AI, running on your own computer.",
+        body: "You describe what you want. An AI director plans it, teams build it in parallel, and nothing reaches your project until you approve it. The pixel office shows who is really doing what.",
+        points: [
+          "Each worker gets a separate git branch, so your unfinished code stays untouched.",
+          "Workers can't open secret files and only run commands you allow.",
+          "More than 480 tests, using a fake Claude so they cost nothing to run. MIT licensed.",
+        ],
+        flip: "Turn over to see how it works",
+        backTitle: "From a request to finished code",
+        backSteps: [
+          "You write the request",
+          "The director reads the code and splits the work",
+          "You approve the plan",
+          "Workers build, one git branch each",
+          "Team leads review; the director runs the tests",
+          "You approve the result and take the code",
         ],
       },
       vi: {
-        name: "SportArena",
-        tagline: "Nền tảng đặt sân và ghép trận, tự xây một mình.",
-        bullets: [
-          "Web app Next.js 16 và mobile app Expo / React Native dùng chung các luồng đặt sân cốt lõi.",
-          "Schema Supabase Postgres có Row Level Security trên mọi bảng. Đặt trùng giờ bị chặn ngay trong database bằng exclusion constraint, pg_cron tự nhả các slot giữ chỗ 15 phút đã hết hạn, Realtime đồng bộ lịch, trận đấu và chat.",
-          "Đặt cọc VietQR qua PayOS v2 với webhook xác nhận; khóa thanh toán của chủ sân được mã hóa trước khi lưu.",
-          "Hơn 150 test Vitest, test SQL cho chính sách RLS và bộ Playwright end-to-end chạy trên GitHub Actions. Giao diện song ngữ (VI/EN), sáng và tối.",
+        tagline: "Một công ty phần mềm nhỏ, nhân viên là AI, chạy ngay trên máy của bạn.",
+        body: "Bạn viết điều mình muốn. Giám đốc AI lên kế hoạch, các team làm song song, và chưa có gì vào dự án khi bạn chưa duyệt. Văn phòng pixel cho thấy ai đang làm gì thật.",
+        points: [
+          "Mỗi nhân viên một nhánh git riêng, không đụng code bạn đang viết dở.",
+          "Nhân viên không mở được file bí mật và chỉ chạy lệnh bạn cho phép.",
+          "Hơn 480 bài test, dùng Claude giả nên chạy không tốn hạn mức. Giấy phép MIT.",
         ],
-      },
-    },
-  },
-  {
-    id: "lumina",
-    repo: "https://github.com/tuan2304/Lumina",
-    period: "May 2026 – Jun 2026",
-    team: true,
-    stack: ["React Native", "MySQL"],
-    text: {
-      en: {
-        name: "Lumina",
-        tagline: "Novel-reading mobile app.",
-        bullets: ["Developed the back end (MySQL) of a React Native app for reading novels online, as part of a team."],
-      },
-      vi: {
-        name: "Lumina",
-        tagline: "Ứng dụng di động đọc tiểu thuyết.",
-        bullets: ["Phát triển back end (MySQL) cho ứng dụng React Native đọc tiểu thuyết online, làm việc trong nhóm."],
-      },
-    },
-  },
-  {
-    id: "workflow",
-    repo: "https://github.com/tuan2304/workflow",
-    period: "Mar 2026 – Jun 2026",
-    team: true,
-    stack: ["TypeScript"],
-    text: {
-      en: {
-        name: "Workflow",
-        tagline: "Task registration system.",
-        bullets: ["Built full-stack features of a task registration system in a team, for a specialization course project."],
-      },
-      vi: {
-        name: "Workflow",
-        tagline: "Hệ thống đăng ký công việc.",
-        bullets: ["Xây dựng các tính năng full-stack cho hệ thống đăng ký công việc theo nhóm, trong đồ án môn chuyên ngành."],
-      },
-    },
-  },
-  {
-    id: "onetop",
-    repo: "https://github.com/tuan2304/Onetop",
-    period: "Oct 2025 – Dec 2025",
-    team: true,
-    stack: ["ASP.NET Core MVC", "Entity Framework Core", "SQL Server"],
-    text: {
-      en: {
-        name: "Onetop",
-        tagline: "Online clothing shop.",
-        bullets: ["Developed the full stack of an online clothing shop with ASP.NET Core MVC, Entity Framework Core and SQL Server."],
-      },
-      vi: {
-        name: "Onetop",
-        tagline: "Cửa hàng quần áo online.",
-        bullets: ["Phát triển toàn bộ stack cho web bán quần áo bằng ASP.NET Core MVC, Entity Framework Core và SQL Server."],
-      },
-    },
-  },
-  {
-    id: "lightwerk",
-    repo: "https://github.com/tuan2304/lightwerk",
-    period: "Aug 2025 – Sep 2025",
-    team: true,
-    stack: ["Angular", "TypeScript", "Firebase"],
-    text: {
-      en: {
-        name: "Lightwerk",
-        tagline: "TikTok-style short-video platform.",
-        bullets: ["Full-stack developer in a team during the ITSS Academy program."],
-      },
-      vi: {
-        name: "Lightwerk",
-        tagline: "Nền tảng video ngắn kiểu TikTok.",
-        bullets: ["Lập trình viên full-stack trong nhóm, thuộc chương trình ITSS Academy."],
+        flip: "Lật ảnh xem cách hoạt động",
+        backTitle: "Từ yêu cầu đến code hoàn chỉnh",
+        backSteps: [
+          "Bạn viết yêu cầu",
+          "Giám đốc đọc code rồi chia việc",
+          "Bạn duyệt kế hoạch",
+          "Nhân viên làm, mỗi người một nhánh git",
+          "Trưởng nhóm duyệt bài, giám đốc chạy test",
+          "Bạn duyệt kết quả và lấy code về",
+        ],
       },
     },
   },
 ];
 
+export type OtherProject = {
+  id: string;
+  name: Record<Lang, string>;
+  body: Record<Lang, string>;
+  stack: string;
+  period: string;
+  repo?: string;
+};
+
+export const others: OtherProject[] = [
+  {
+    id: "n8n",
+    name: { en: "n8n agent seminar", vi: "Seminar agent với n8n" },
+    body: {
+      en: "Tested an order-support agent on a small local model. Rewriting the tool descriptions alone took correct answers from 10 to 16 out of 24.",
+      vi: "Thử một agent hỗ trợ đơn hàng trên mô hình nhỏ chạy tại máy. Chỉ viết lại mô tả công cụ, số câu đúng tăng từ 10 lên 16 trên 24.",
+    },
+    stack: "n8n, Ollama, Python",
+    period: "12/2026",
+  },
+  {
+    id: "adas",
+    name: { en: "ADAS model car", vi: "Xe mô hình ADAS" },
+    body: {
+      en: "A model car with driver assistance: a Raspberry Pi reads the road and sends commands to the car, with a 3D simulator for testing first.",
+      vi: "Xe mô hình có hỗ trợ lái: Raspberry Pi nhận diện đường rồi gửi lệnh cho xe, có trình mô phỏng 3D để thử trước.",
+    },
+    stack: "Raspberry Pi 4, ESP32-S3, Python, Panda3D",
+    period: "11/2026",
+  },
+  {
+    id: "lumina",
+    name: { en: "Lumina", vi: "Lumina" },
+    body: {
+      en: "Mobile app for reading novels online. I built the back end, in a team.",
+      vi: "App đọc tiểu thuyết online. Mình làm back end, trong nhóm.",
+    },
+    stack: "React Native, MySQL",
+    period: "05/2026 – 06/2026",
+    repo: "https://github.com/tuan2304/Lumina",
+  },
+  {
+    id: "workflow",
+    name: { en: "Workflow", vi: "Workflow" },
+    body: {
+      en: "Task registration system for a specialization course. Full-stack, in a team.",
+      vi: "Hệ thống đăng ký công việc cho đồ án chuyên ngành. Làm full-stack, trong nhóm.",
+    },
+    stack: "TypeScript",
+    period: "03/2026 – 06/2026",
+    repo: "https://github.com/tuan2304/workflow",
+  },
+  {
+    id: "onetop",
+    name: { en: "Onetop", vi: "Onetop" },
+    body: {
+      en: "Online clothing shop with products, orders and customer accounts. Full-stack, in a team.",
+      vi: "Cửa hàng quần áo online có sản phẩm, đơn hàng và tài khoản khách. Làm full-stack, trong nhóm.",
+    },
+    stack: "ASP.NET Core MVC, EF Core, SQL Server",
+    period: "10/2025 – 12/2025",
+    repo: "https://github.com/tuan2304/Onetop",
+  },
+  {
+    id: "lightwerk",
+    name: { en: "Lightwerk", vi: "Lightwerk" },
+    body: {
+      en: "Short-video platform in the style of TikTok, from the ITSS Academy program. Full-stack, in a team.",
+      vi: "Nền tảng video ngắn kiểu TikTok, thuộc chương trình ITSS Academy. Làm full-stack, trong nhóm.",
+    },
+    stack: "Angular, TypeScript, Firebase",
+    period: "08/2025 – 09/2025",
+    repo: "https://github.com/tuan2304/lightwerk",
+  },
+];
+
 export const skillGroups = [
-  {
-    id: "mobile",
-    items: ["React Native", "Expo"],
-  },
-  {
-    id: "web",
-    items: ["TypeScript", "JavaScript", "Next.js 16", "React 19", "Angular", "Tailwind CSS", "ASP.NET Core MVC"],
-  },
-  {
-    id: "data",
-    items: ["Supabase", "PostgreSQL", "Row Level Security", "Realtime", "pg_cron", "MySQL", "SQL Server", "Firebase"],
-  },
-  {
-    id: "delivery",
-    items: ["Vitest", "Playwright", "GitHub Actions", "Docker", "Vercel", "Git"],
-  },
+  { id: "web", items: ["TypeScript", "JavaScript", "Next.js", "React", "Angular", "Tailwind CSS", "Node.js", "ASP.NET Core MVC"] },
+  { id: "mobile", items: ["React Native", "Expo"] },
+  { id: "data", items: ["PostgreSQL", "Supabase", "Row Level Security", "MySQL", "SQL Server", "Firebase"] },
+  { id: "delivery", items: ["Vitest", "Playwright", "GitHub Actions", "Docker", "Vercel", "Git"] },
+  { id: "ai", items: ["Claude Code", "n8n", "Ollama"] },
 ] as const;
 
 const en = {
-  nav: { about: "About", skills: "Skills", projects: "Projects", journey: "Journey", contact: "Contact" },
+  nav: { projects: "Projects", process: "Process", journey: "Experience", contact: "Contact" },
   hero: {
-    status: "Open to Mobile / Full-stack internships",
-    hi: "Hi, I'm Tuan.",
-    title: "I build full-stack web & mobile apps that hold up under pressure.",
-    sub: "Fourth-year IT student at Hoa Sen University. I take a feature from the database schema to the UI, and write the tests in between.",
+    lead: "I build web and mobile apps, from the database to the screen.",
+    sub: "Final-year IT student at Hoa Sen University, interning at 96 Studio, a photo and event company in Ho Chi Minh City. I've been setting up photobooths since 2025, so this page is one.",
     cv: "Download CV",
-    work: "See my work",
-    stats: [
-      { value: "150+", label: "tests in SportArena" },
-      { value: "5", label: "projects built" },
-      { value: "0", label: "double bookings, enforced by the DB" },
-    ],
-    codeNote: "simplified from SportArena",
+    work: "See projects",
   },
-  about: {
-    eyebrow: "About",
-    title: "Correctness first, then pixels.",
-    bio: "I'm a fourth-year Information Technology student in Ho Chi Minh City (Hoa Sen University, expected 2027). I like building the whole thing, from the Postgres schema to the screen, and I care about the unglamorous parts: database constraints, Row Level Security, and tests that run in CI on every push.",
-    team: {
-      title: "Team player",
-      body: "Pair programming, code reviews and shared codebases are normal for me. I've worked on three team projects as a full-stack or back-end developer.",
-    },
-    ai: {
-      title: "How I work with AI",
-      body: "I plan and build with Claude Code, and keep it on a short leash:",
-      steps: ["Requirements", "Research", "Written plan", "Tested build"],
-    },
-    growth: {
-      title: "Levelling up",
-      items: ["System design", "Payments integration", "Mobile with Expo"],
-    },
-    langs: {
-      title: "Languages",
-      items: [
-        { name: "Vietnamese", level: "Native" },
-        { name: "English", level: "TOEIC 510 (May 2025)" },
-      ],
-    },
-    where: "Ho Chi Minh City, Vietnam",
-  },
-  skills: {
-    eyebrow: "Skills",
-    title: "The toolbox.",
-    groups: {
-      mobile: "Mobile",
-      web: "Full-stack web",
-      data: "Databases & back end",
-      delivery: "Testing & delivery",
-    },
-    basic: "basic",
+  booth: {
+    shoot: "Take the photo",
+    hint: "Press to print another project",
+    printing: "Printing…",
+    printed: "Printed",
+    see: "See",
   },
   projects: {
-    eyebrow: "Projects",
-    title: "Things I've built.",
-    solo: "Solo",
-    team: "Team",
-    repo: "Code",
+    title: "Projects, fresh from the printer",
+    others: "Other projects",
+    flipBack: "Turn back to the photos",
+    repo: "Source code",
     demo: "Live demo",
-    featured: "Featured",
+  },
+  process: {
+    title: "Three, two, one, build",
+    body: "I like the parts that rarely get shown off: database constraints, access rules, tests that run on every push. I build with Claude Code, and it follows the same count every time.",
+    steps: [
+      { title: "Requirements", body: "Ask what people need and what done looks like." },
+      { title: "Research", body: "Read the docs and the code that already exists." },
+      { title: "Written plan", body: "Put it on paper before touching the code." },
+      { title: "Tested build", body: "Write it, test it, and let CI check it again." },
+    ],
   },
   journey: {
-    eyebrow: "Journey",
-    title: "Where I've learned.",
+    title: "Experience and education",
     items: [
+      {
+        org: "96 Studio",
+        role: "Intern, UI and testing",
+        time: "11/2026 – now",
+        body: "Design and build the interface of the company's online photobooth, from small phones to tall touchscreens. Test the booth app and write up what needs fixing.",
+      },
+      {
+        org: "96photobooth",
+        role: "Part-time photobooth setup",
+        time: "11/2025 – now",
+        body: "Set up photobooth machines for customers.",
+      },
+      {
+        org: "ITSS Academy",
+        role: "Web Fullstack Development, certificate",
+        time: "06/2025 – 09/2025",
+        body: "Three-month training and internship program. Team project: Lightwerk.",
+      },
       {
         org: "Hoa Sen University",
         role: "Information Technology",
         time: "2023 – 2027 (expected)",
-        body: "Focus on software development for web and mobile interfaces. Coursework: Web Development, Mobile Application Development, Interaction Design, OO Systems Analysis and Design, Software Engineering, Software Architecture, Machine Learning. Now taking Deep Learning and Software Project Management.",
-      },
-      {
-        org: "96photobooth",
-        role: "Part-time Staff, Photobooth Setup",
-        time: "Nov 2025 – Present",
-        body: "Sets up photo booth machines for customers.",
-      },
-      {
-        org: "ITSS Academy",
-        role: "Web Fullstack Development, class Web25A (certificate)",
-        time: "Jun 2025 – Sep 2025",
-        body: "Three-month training and internship program. Team project: Lightwerk, a full-stack short-video platform.",
+        body: "Focus on software for web and mobile, including Software Architecture, Interaction Design, Machine Learning and Deep Learning.",
       },
     ],
   },
-  contact: {
-    eyebrow: "Contact",
-    title: "Let's build something.",
-    body: "I'm looking for a Mobile or Full-stack Developer internship. Email is the fastest way to reach me.",
-    copy: "Copy email",
-    copied: "Copied!",
+  skills: {
+    title: "Equipment",
+    groups: { web: "Web", mobile: "Mobile", data: "Database", delivery: "Testing and delivery", ai: "AI tools" },
+    langs: "Languages",
+    langItems: "Vietnamese (native), English (TOEIC 510, May 2025)",
   },
-  footer: "Designed & built by Tuan. Powered by Next.js.",
-  toggles: { lang: "Switch language", theme: "Switch theme" },
+  contact: {
+    title: "Next in line?",
+    body: "Write to me about a project, a job or something you spotted in my code. Email is the fastest way.",
+    copy: "Copy email",
+    copied: "Email copied",
+  },
+  footer: "Designed and built by Tuấn in Ho Chi Minh City.",
+  toggles: { lang: "Language", toDark: "Darkroom", toLight: "Lights on" },
 };
 
 export type Dict = typeof en;
 
 const vi: Dict = {
-  nav: { about: "Giới thiệu", skills: "Kỹ năng", projects: "Dự án", journey: "Hành trình", contact: "Liên hệ" },
+  nav: { projects: "Dự án", process: "Cách làm", journey: "Kinh nghiệm", contact: "Liên hệ" },
   hero: {
-    status: "Đang tìm thực tập Mobile / Full-stack",
-    hi: "Chào, mình là Tuan.",
-    title: "Mình xây ứng dụng web & mobile full-stack chạy vững khi có áp lực.",
-    sub: "Sinh viên năm 4 ngành CNTT tại Đại học Hoa Sen. Mình làm một tính năng từ schema database đến giao diện, và viết test ở giữa.",
+    lead: "Mình làm web và app, từ database ra tới màn hình.",
+    sub: "Sinh viên năm cuối CNTT ở Đại học Hoa Sen, đang thực tập tại 96 Studio, công ty chụp ảnh và sự kiện ở TP.HCM. Mình đi lắp photobooth từ 2025, nên trang này cũng là một buồng chụp.",
     cv: "Tải CV",
     work: "Xem dự án",
-    stats: [
-      { value: "150+", label: "test trong SportArena" },
-      { value: "5", label: "dự án đã làm" },
-      { value: "0", label: "lượt đặt trùng, database đảm bảo" },
-    ],
-    codeNote: "rút gọn từ SportArena",
   },
-  about: {
-    eyebrow: "Giới thiệu",
-    title: "Đúng trước, đẹp sau.",
-    bio: "Mình là sinh viên năm 4 ngành Công nghệ thông tin ở TP.HCM (Đại học Hoa Sen, dự kiến tốt nghiệp 2027). Mình thích làm trọn vẹn từ schema Postgres đến màn hình, và để tâm đến những phần ít ai khoe: ràng buộc database, Row Level Security và test chạy trên CI sau mỗi lần push.",
-    team: {
-      title: "Làm việc nhóm",
-      body: "Pair programming, code review và chung codebase là chuyện quen thuộc. Mình đã tham gia ba dự án nhóm với vai trò full-stack hoặc back-end.",
-    },
-    ai: {
-      title: "Cách mình làm việc với AI",
-      body: "Mình lên kế hoạch và code cùng Claude Code, nhưng giữ nó đi theo quy trình:",
-      steps: ["Yêu cầu", "Nghiên cứu", "Kế hoạch viết ra", "Bản build đã test"],
-    },
-    growth: {
-      title: "Đang học thêm",
-      items: ["Thiết kế hệ thống", "Tích hợp thanh toán", "Mobile với Expo"],
-    },
-    langs: {
-      title: "Ngôn ngữ",
-      items: [
-        { name: "Tiếng Việt", level: "Bản ngữ" },
-        { name: "Tiếng Anh", level: "TOEIC 510 (05/2025)" },
-      ],
-    },
-    where: "TP. Hồ Chí Minh, Việt Nam",
-  },
-  skills: {
-    eyebrow: "Kỹ năng",
-    title: "Bộ đồ nghề.",
-    groups: {
-      mobile: "Mobile",
-      web: "Full-stack web",
-      data: "Database & back end",
-      delivery: "Test & triển khai",
-    },
-    basic: "cơ bản",
+  booth: {
+    shoot: "Chụp",
+    hint: "Bấm để in dự án khác",
+    printing: "Đang in…",
+    printed: "Đã in",
+    see: "Xem",
   },
   projects: {
-    eyebrow: "Dự án",
-    title: "Những thứ mình đã làm.",
-    solo: "Một mình",
-    team: "Nhóm",
+    title: "Dự án vừa in xong",
+    others: "Dự án khác",
+    flipBack: "Lật lại mặt ảnh",
     repo: "Mã nguồn",
-    demo: "Xem demo",
-    featured: "Nổi bật",
+    demo: "Xem bản chạy thật",
+  },
+  process: {
+    title: "Ba, hai, một, làm",
+    body: "Mình thích những phần ít ai khoe: ràng buộc trong database, quyền truy cập, test chạy ở mỗi lần push. Mình code cùng Claude Code, và lần nào cũng đếm đủ nhịp này.",
+    steps: [
+      { title: "Yêu cầu", body: "Hỏi người dùng cần gì, thế nào là xong." },
+      { title: "Nghiên cứu", body: "Đọc tài liệu và phần code đang có." },
+      { title: "Kế hoạch", body: "Viết ra trước rồi mới đụng tới code." },
+      { title: "Làm và test", body: "Code, chạy test, rồi để CI kiểm lại." },
+    ],
   },
   journey: {
-    eyebrow: "Hành trình",
-    title: "Nơi mình đã học.",
+    title: "Kinh nghiệm và học tập",
     items: [
       {
-        org: "Đại học Hoa Sen",
-        role: "Công nghệ thông tin",
-        time: "2023 – 2027 (dự kiến)",
-        body: "Tập trung phát triển phần mềm cho giao diện web và di động. Môn học: Phát triển Web, Phát triển ứng dụng di động, Thiết kế tương tác, Phân tích thiết kế hệ thống hướng đối tượng, Công nghệ phần mềm, Kiến trúc phần mềm, Học máy. Đang học Học sâu và Quản lý dự án phần mềm.",
+        org: "96 Studio",
+        role: "Thực tập sinh, UI và kiểm thử",
+        time: "11/2026 – nay",
+        body: "Thiết kế và làm giao diện web photobooth online của công ty, từ điện thoại nhỏ đến màn hình cảm ứng đứng. Kiểm thử app tại quầy và viết báo cáo những chỗ cần sửa.",
       },
       {
         org: "96photobooth",
@@ -331,21 +344,32 @@ const vi: Dict = {
       },
       {
         org: "ITSS Academy",
-        role: "Web Fullstack Development, lớp Web25A (có chứng chỉ)",
+        role: "Web Fullstack Development, có chứng chỉ",
         time: "06/2025 – 09/2025",
-        body: "Chương trình đào tạo và thực tập ba tháng. Dự án nhóm: Lightwerk, nền tảng video ngắn full-stack.",
+        body: "Chương trình đào tạo và thực tập ba tháng. Dự án nhóm: Lightwerk.",
+      },
+      {
+        org: "Đại học Hoa Sen",
+        role: "Công nghệ thông tin",
+        time: "2023 – 2027 (dự kiến)",
+        body: "Tập trung vào phần mềm web và di động, có học Kiến trúc phần mềm, Thiết kế tương tác, Học máy và Học sâu.",
       },
     ],
   },
-  contact: {
-    eyebrow: "Liên hệ",
-    title: "Cùng làm gì đó nhé.",
-    body: "Mình đang tìm vị trí thực tập Mobile hoặc Full-stack Developer. Email là cách nhanh nhất để liên lạc.",
-    copy: "Sao chép email",
-    copied: "Đã chép!",
+  skills: {
+    title: "Đồ nghề",
+    groups: { web: "Web", mobile: "Di động", data: "Database", delivery: "Kiểm thử và triển khai", ai: "Công cụ AI" },
+    langs: "Ngôn ngữ",
+    langItems: "Tiếng Việt (bản ngữ), tiếng Anh (TOEIC 510, 05/2025)",
   },
-  footer: "Thiết kế và xây dựng bởi Tuan. Chạy bằng Next.js.",
-  toggles: { lang: "Đổi ngôn ngữ", theme: "Đổi giao diện" },
+  contact: {
+    title: "Tới lượt bạn",
+    body: "Nhắn mình về một dự án, một công việc, hay một lỗi bạn thấy trong code của mình. Email là nhanh nhất.",
+    copy: "Sao chép email",
+    copied: "Đã chép email",
+  },
+  footer: "Tuấn tự thiết kế và xây dựng ở TP.HCM.",
+  toggles: { lang: "Ngôn ngữ", toDark: "Phòng tối", toLight: "Bật đèn" },
 };
 
 export const dict: Record<Lang, Dict> = { en, vi };

@@ -1,131 +1,1009 @@
 @import "tailwindcss";
 
-/* Dark is the default; [data-theme="light"] overrides it. */
+/*
+ * Theme: the page is a photobooth.
+ *   light = the studio, with the blue paper used behind Vietnamese ID photos
+ *   dark  = the darkroom, where a red safelight tints everything, paper included
+ */
 :root {
-  --bg: #0a0a0f;
-  --surface: #12121a;
-  --surface-2: #1a1a26;
-  --border: rgba(255, 255, 255, 0.09);
-  --fg: #f4f4f7;
-  --muted: #9b9bb0;
-  --accent: #c4f542;
-  --accent-fg: #0a0a0f;
-  --violet: #8b5cf6;
-  --glow: rgba(139, 92, 246, 0.28);
-  color-scheme: dark;
-}
-
-[data-theme="light"] {
-  --bg: #f7f7f2;
-  --surface: #ffffff;
-  --surface-2: #efefe7;
-  --border: rgba(10, 10, 20, 0.1);
-  --fg: #14141c;
-  --muted: #5d5d73;
-  --accent: #6d28d9;
-  --accent-fg: #ffffff;
-  --violet: #7c3aed;
-  --glow: rgba(124, 58, 237, 0.16);
+  --page: #e6ecf3;
+  --ink: #0d2242;
+  --muted: #465a78;
+  --rule: #b9c6d6;
+  --backdrop: #1c5cc0;
+  --backdrop-lit: #2f74dc;
+  --roll: #12418c;
+  --on-backdrop: #ffffff;
+  --on-backdrop-soft: #dfeaff;
+  --paper: #ffffff;
+  --paper-ink: #0d2242;
+  --paper-muted: #465a78;
+  --body: #f7f9fc; /* booth housing */
+  --bulb: #ffcf33;
+  --on-bulb: #0d2242;
+  --bulb-off: #ccd6e2;
+  --link: #1650ab;
+  --shade: 13 34 66;
   color-scheme: light;
 }
 
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-  --color-violet: var(--violet);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-space), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+[data-theme="dark"] {
+  --page: #360408;
+  --ink: #ffd0c6;
+  --muted: #ec9f92;
+  --rule: #7a1a1d;
+  --backdrop: #7a0c12;
+  --backdrop-lit: #a3161a;
+  --roll: #4f0509;
+  --on-backdrop: #ffe1da;
+  --on-backdrop-soft: #ffc4b8;
+  --paper: #f8b3a5;
+  --paper-ink: #360408;
+  --paper-muted: #6d1a1a;
+  --body: #560a0f;
+  --bulb: #ff6b4f;
+  --on-bulb: #360408;
+  --bulb-off: #8b2422;
+  --link: #ffab9b;
+  --shade: 20 0 2;
+  color-scheme: dark;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-}
-
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-::selection {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-/* Soft background glow + dot grid behind the page */
-.page-bg {
-  background-image:
-    radial-gradient(60rem 30rem at 85% -10%, var(--glow), transparent 60%),
-    radial-gradient(40rem 24rem at -10% 30%, var(--glow), transparent 60%),
-    radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
-  background-size: auto, auto, 28px 28px;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1.5rem;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  border-radius: 999px;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.8rem;
-  line-height: 1.2;
-}
-
-.focus-ring:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
-  50% { box-shadow: 0 0 0 7px transparent; }
-}
-
-.live-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--accent);
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-in {
-    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
-  /* Scroll-driven reveal; browsers without support just show the content. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    font-family: "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif;
+    font-weight: 400;
+    /* Tall enough for stacked Vietnamese marks such as ỳ and ấ. */
+    line-height: 1.22;
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.25rem);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--bulb);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  ::selection {
+    background: var(--bulb);
+    color: var(--on-bulb);
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - 2.5rem, 75rem);
+    margin-inline: auto;
+  }
+
+  .section {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.25rem;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    font-weight: 600;
+  }
+
+  .btn-main {
+    background: var(--bulb);
+    color: var(--on-bulb);
+  }
+
+  .btn-main:hover {
+    background: color-mix(in srgb, var(--bulb) 82%, white);
+  }
+
+  .btn-line {
+    border-color: currentColor;
+  }
+
+  .btn-line:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  /* Navigation */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--page);
+  }
+
+  .nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding-block: 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .nav-name {
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: 1.1rem;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.75rem;
+  }
+
+  .nav-links a {
+    display: block;
+    white-space: nowrap;
+    padding-block: 0.6rem;
+  }
+
+  .nav-links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+
+  .nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .lang {
+    display: flex;
+  }
+
+  .lang button {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    color: var(--muted);
+  }
+
+  .lang button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+
+  .light-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .light-switch-bulb {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: #d3121b;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #d3121b 25%, transparent);
+  }
+
+  [data-theme="dark"] .light-switch-bulb {
+    background: #fff3c4;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #fff3c4 30%, transparent);
+  }
+
+  /* Seamless paper backdrop */
+  .backdrop-roll {
+    position: relative;
+    z-index: 1;
+    height: 1.4rem;
+    margin-inline: 0.5rem;
+    border-radius: 0.4rem;
+    background: linear-gradient(var(--backdrop-lit), var(--roll) 75%);
+    box-shadow: 0 6px 10px -4px rgb(var(--shade) / 0.45);
+  }
+
+  .backdrop-paper {
+    margin-inline: 1.25rem;
+    background: radial-gradient(60rem 38rem at 68% 38%, var(--backdrop-lit), var(--backdrop) 75%);
+    color: var(--on-backdrop);
+  }
+
+  .backdrop-paper .wrap {
+    width: min(100% - 2.5rem, 75rem);
+  }
+
+  /* Hero */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(2rem, 4vw, 4rem);
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .hero-text {
+    align-self: center;
+    padding-bottom: 4rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 0.9rem + 5.6vw, 5.9rem);
+    line-height: 1.2;
+    margin-left: -0.04em;
+  }
+
+  .hero h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .hero-lead {
+    margin-top: 1.5rem;
+    max-width: 26ch;
+    font-size: clamp(1.25rem, 1rem + 0.9vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .hero-sub {
+    margin-top: 1rem;
+    max-width: 52ch;
+    color: var(--on-backdrop-soft);
+  }
+
+  .hero .actions {
+    margin-top: 2rem;
+  }
+
+  /* Booth */
+  .booth {
+    position: relative;
+    display: grid;
+    grid-template-columns: 10.5rem 14.5rem;
+    align-items: start;
+    align-self: start;
+    /* The strip hangs past the bottom of the backdrop. */
+    margin-bottom: -4rem;
+  }
+
+  .booth-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4rem;
+    align-self: stretch;
+    margin-bottom: 8rem;
+    padding: 1.75rem 1rem 1.5rem;
+    border-radius: 1.25rem 0 0 1.25rem;
+    background: var(--body);
+    color: var(--ink);
+  }
+
+  .lens {
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: inset 0 0 0 0.45rem var(--body), 0 0 0 2px var(--ink);
+  }
+
+  [data-theme="dark"] .lens {
+    background: #1d0103;
+    box-shadow: inset 0 0 0 0.45rem var(--body), 0 0 0 2px var(--muted);
+  }
+
+  .lens-glass {
+    display: grid;
+    place-items: center;
+    width: 4.6rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #9cc4ff 0 7%, #27549c 9%, #0a1b36 62%);
+    color: #fff;
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  [data-theme="dark"] .lens-glass {
+    background: radial-gradient(circle at 32% 28%, #ffb3a4 0 7%, #7a1216 9%, #1d0103 62%);
+  }
+
+  .bulbs {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .bulbs span {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--bulb-off);
+  }
+
+  .bulbs span[data-lit] {
+    background: var(--bulb);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--bulb) 35%, transparent);
+  }
+
+  .shutter {
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    aspect-ratio: 1;
+    margin-top: auto;
+    padding: 0.75rem;
+    border-radius: 50%;
+    background: var(--bulb);
+    color: var(--on-bulb);
+    font-weight: 600;
+    line-height: 1.25;
+    box-shadow: 0 0.45rem 0 color-mix(in srgb, var(--bulb) 62%, black);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .shutter:focus-visible {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  .shutter:active,
+  .shutter[aria-disabled="true"] {
+    transform: translateY(0.35rem);
+    box-shadow: 0 0.1rem 0 color-mix(in srgb, var(--bulb) 62%, black);
+  }
+
+  .booth-hint {
+    min-height: 2.8em;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .booth-print {
+    position: relative;
+    padding: 1.75rem 1.1rem 0;
+  }
+
+  .booth-print::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 8rem;
+    border-radius: 0 1.25rem 1.25rem 0;
+    background: var(--body);
+  }
+
+  .slot {
+    position: relative;
+    z-index: 2;
+    height: 0.8rem;
+    margin-inline: -0.35rem;
+    border-radius: 0.4rem;
+    background: var(--ink);
+  }
+
+  [data-theme="dark"] .slot {
+    background: #1d0103;
+  }
+
+  .strip-window {
+    position: relative;
+    margin-top: -0.4rem;
+    clip-path: inset(0 -3rem -40rem);
+  }
+
+  .strip {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.85rem 0.6rem 0.7rem;
+    border-radius: 0 0 2px 2px;
+    background: var(--paper);
+    color: var(--paper-ink);
+    box-shadow: 0 14px 22px -12px rgb(var(--shade) / 0.55);
+  }
+
+  .strip-out {
+    position: absolute;
+    inset: 0;
+  }
+
+  .strip-foot,
+  .print-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    font-size: 0.85rem;
+    color: var(--paper-muted);
+  }
+
+  .strip-name {
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: 1.05rem;
+    color: var(--paper-ink);
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  /* Keeps white screenshots from dissolving into the white paper. */
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(var(--shade) / 0.28);
+  }
+
+  .frame img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Under the safelight prints look red; pointing at one brings its colours up. */
+  @media (hover: hover) {
+    [data-theme="dark"] .frame img {
+      filter: grayscale(1) contrast(1.05);
+      mix-blend-mode: multiply;
+      transition: filter 0.6s;
+    }
+
+    [data-theme="dark"] :is(.strip, .print):is(:hover, :focus-visible) .frame img {
+      filter: none;
+      mix-blend-mode: normal;
+    }
+  }
+
+  .flash {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Projects */
+  .projects {
+    padding-top: clamp(6rem, 10vw, 8rem);
+  }
+
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4.5vw, 4.5rem);
+    align-items: center;
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .project:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .project:nth-of-type(even) .print-holder {
+    order: 1;
+  }
+
+  .project h3 {
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+    line-height: 1.25;
+  }
+
+  .project-tagline {
+    margin-block: 0.5rem 1rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .project-points {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+    padding-left: 1.1rem;
+    list-style: square;
+  }
+
+  .project-points ::marker {
+    color: var(--link);
+  }
+
+  .project-stack {
+    margin-block: 1.25rem 1.5rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  /* Prints that turn over */
+  .print-holder {
+    perspective: 100rem;
+  }
+
+  .print {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+
+  .print[data-flipped] {
+    transform: rotateY(180deg);
+  }
+
+  .print-face {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.7rem, 1.6vw, 1.1rem);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--paper-ink);
+    backface-visibility: hidden;
+    box-shadow: 0 20px 30px -20px rgb(var(--shade) / 0.5);
+  }
+
+  .print-back {
+    justify-content: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2.25rem);
+    transform: rotateY(180deg);
+  }
+
+  .print-back-title {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .print-back pre {
+    overflow-x: auto;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: clamp(0.78rem, 0.6rem + 0.65vw, 1.05rem);
+    line-height: 1.6;
+  }
+
+  .print-back ol {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.4rem;
+    list-style: decimal;
+    line-height: 1.45;
+  }
+
+  .print-grid {
+    display: grid;
+    gap: clamp(0.4rem, 1vw, 0.7rem);
+  }
+
+  .layout-four {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .layout-one-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .layout-one-three .frame:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .print-foot {
+    margin-top: auto;
+    padding-top: 0.7rem;
+    font-size: 0.95rem;
+  }
+
+  .print-foot .strip-name {
+    font-size: 1.25rem;
+  }
+
+  .flip {
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .flip:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  /* Plain rows: other projects, experience */
+  .others-title {
+    margin-top: clamp(4rem, 8vw, 6rem);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .rows {
+    margin-top: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 12rem);
+    gap: 0.25rem 2.5rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .row > :is(h3, h4) {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .row > div {
+    max-width: 62ch;
+  }
+
+  .row-role {
+    font-weight: 600;
+  }
+
+  .row-note {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .row-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .row-side a {
+    padding-block: 0.25rem;
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  /* Countdown */
+  .process {
+    background: var(--paper);
+    color: var(--paper-ink);
+  }
+
+  .process-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem 3rem;
+    align-items: end;
+  }
+
+  .process-head p {
+    max-width: 56ch;
+  }
+
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  .countdown h3 {
+    margin-top: 0.75rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .countdown li > p {
+    max-width: 28ch;
+    color: var(--paper-muted);
+  }
+
+  /* The count gets closer: each number is larger than the last. */
+  .count {
+    display: flex;
+    align-items: flex-end;
+    height: 11rem;
+    font-family: "Dela Gothic One", sans-serif;
+    line-height: 0.86;
+    color: var(--backdrop);
+  }
+
+  .count-0 { font-size: 5rem; }
+  .count-1 { font-size: 8rem; }
+  .count-2 { font-size: 11.5rem; }
+
+  .count-shutter {
+    width: 9.5rem;
+    aspect-ratio: 1;
+    border: 0.7rem solid var(--paper-ink);
+    border-radius: 50%;
+    background: var(--bulb);
+    box-shadow: inset 0 0 0 0.5rem var(--paper);
+  }
+
+  /* Skills */
+  .skills {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: 1.5rem 2.5rem;
+    padding-top: 0;
+  }
+
+  .skills h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+  }
+
+  .skills dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+
+  .skills dt {
+    font-weight: 600;
+  }
+
+  .skills dd {
+    color: var(--muted);
+  }
+
+  /* Contact */
+  .contact-inner {
+    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  }
+
+  .contact-body {
+    margin-top: 1rem;
+    max-width: 48ch;
+    font-size: 1.2rem;
+    color: var(--on-backdrop-soft);
+  }
+
+  .contact-email {
+    display: inline-block;
+    margin-block: 2rem;
+    font-size: clamp(1.1rem, 0.5rem + 2.9vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: var(--bulb);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.25em;
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 2rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  /* Narrower screens */
+  @media (max-width: 64rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-text {
+      padding-bottom: 0;
+    }
+
+    .booth {
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    html {
+      scroll-padding-top: 7rem;
+    }
+
+    .nav-links {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .project,
+    .project:nth-of-type(even),
+    .process-head,
+    .skills {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project:nth-of-type(even) .print-holder {
+      order: 0;
+    }
+
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .row-side {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 1.25rem;
+      text-align: left;
+    }
+
+    .countdown {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem 1.25rem;
+    }
+
+    .count { height: 8rem; }
+    .count-0 { font-size: 4rem; }
+    .count-1 { font-size: 6rem; }
+    .count-2 { font-size: 8.5rem; }
+    .count-shutter { width: 7.5rem; }
+  }
+
+  @media (max-width: 22.5rem) {
+    .nav-row {
+      font-size: 0.85rem;
+    }
+
+    .nav-row,
+    .nav-tools {
+      column-gap: 0.5rem;
+    }
+
+    .nav-name {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .wrap {
+      width: min(100% - 2rem, 75rem);
+    }
+
+    .backdrop-roll {
+      margin-inline: 0;
+      border-radius: 0;
+    }
+
+    .backdrop-paper {
+      margin-inline: 0;
+    }
+
+    .backdrop-paper .wrap {
+      width: min(100% - 2rem, 75rem);
+    }
+
+    .booth {
+      grid-template-columns: 8.25rem minmax(0, 13rem);
+    }
+
+    .booth-panel {
+      padding-inline: 0.6rem;
+    }
+
+    .booth-print {
+      padding-inline: 0.8rem;
+    }
+
+    .lens,
+    .shutter {
+      width: 6.25rem;
+    }
+
+    .lens-glass {
+      width: 4rem;
+    }
+
+    .skills dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
     }
   }
 }
 
+/* The booth's own movement. Everything here follows a press of the shutter. */
+@media (prefers-reduced-motion: no-preference) {
+  .flash {
+    animation: flash 0.45s ease-out;
+  }
+
+  [data-theme="dark"] .flash {
+    background: #ff8a75;
+  }
+
+  .strip-out {
+    animation: drop 0.45s ease-in both;
+  }
+
+  .strip-in {
+    animation: feed 1.4s 0.1s linear both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
+
+  .strip-out {
+    display: none;
+  }
+
+  .print,
+  .shutter {
+    transition: none;
+  }
+}
+
+@keyframes flash {
+  0% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+@keyframes drop {
+  to { transform: translateY(6rem) rotate(4deg); opacity: 0; }
+}
+
+/* A printer feeds paper in pulls, one frame at a time. */
+@keyframes feed {
+  0% { transform: translateY(-101%); }
+  18%, 25% { transform: translateY(-75%); }
+  43%, 50% { transform: translateY(-50%); }
+  68%, 75% { transform: translateY(-25%); }
+  100% { transform: none; }
 }

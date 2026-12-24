@@ -56,12 +56,12 @@ function getLang(): Lang {
 }
 
 function getTheme(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
 export function Providers({ children }: { children: ReactNode }) {
   const lang = useSyncExternalStore(subscribe, getLang, () => "en" as Lang);
-  const theme = useSyncExternalStore(subscribe, getTheme, () => "dark" as Theme);
+  const theme = useSyncExternalStore(subscribe, getTheme, () => "light" as Theme);
 
   useEffect(() => {
     document.documentElement.lang = lang;
