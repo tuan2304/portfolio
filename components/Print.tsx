@@ -24,7 +24,7 @@ export function Print({ p }: { p: Featured }) {
                   width={1280}
                   height={800}
                   sizes={
-                    p.layout === "one-three" && i === 0
+                    p.layout !== "four" && i === 0
                       ? "(max-width: 900px) 92vw, 640px"
                       : "(max-width: 900px) 46vw, 320px"
                   }

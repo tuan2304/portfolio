@@ -626,6 +626,16 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  /* One large photo with three small ones stacked beside it. */
+  .layout-side {
+    grid-template-columns: 3fr 1fr;
+    grid-template-rows: repeat(3, auto);
+  }
+
+  .layout-side .frame:first-child {
+    grid-row: 1 / -1;
+  }
+
   .layout-one-three {
     grid-template-columns: repeat(3, 1fr);
   }

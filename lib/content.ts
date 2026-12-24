@@ -19,11 +19,12 @@ export type Featured = {
   id: string;
   name: string;
   period: string;
-  repo: string;
+  /** Left out when the source is private. */
+  repo?: string;
   demo?: string;
   stack: string[];
   /** How the print is laid out, like choosing a layout at a real booth. */
-  layout: "four" | "one-three";
+  layout: "four" | "side" | "one-three";
   shots: Shot[];
   backCode?: string;
   text: Record<Lang, FeaturedText>;
@@ -73,6 +74,46 @@ export const featured: Featured[] = [
         ],
         flip: "Lật ảnh xem code",
         backTitle: "Ràng buộc chặn đặt trùng giờ (rút gọn)",
+      },
+    },
+  },
+  {
+    id: "web96",
+    name: "96 Photobooth Online",
+    period: "11/2026",
+    demo: "https://web96-photobooth.web96-photobooth.workers.dev",
+    stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Cloudflare"],
+    layout: "side",
+    shots: [
+      shot("web96-home", "96 Photobooth Online home page dressed for Christmas", "Trang chủ 96 Photobooth Online mùa Giáng sinh"),
+      shot("web96-studio", "Welcome screen with two photo strips and red curtains", "Màn hình chào với hai dải ảnh và rèm đỏ"),
+      shot("web96-layout", "First step, choosing a photo layout", "Bước đầu tiên, chọn bố cục ảnh"),
+      shot("web96-collection", "Collection of photo frames", "Bộ sưu tập khung ảnh"),
+    ],
+    text: {
+      en: {
+        tagline: "A photobooth that runs in the browser, for my internship company.",
+        body: "Guests pick a layout and a frame, take their photos, decorate them and save the print. Two of us build it, and I mainly take care of the interface.",
+        points: [
+          "It feels like a real booth: curtains open, each step has its own backdrop colour, and the photo prints out at the end.",
+          "Works from a 320 px phone to the tall screen that stands at the counter.",
+          "Dresses itself for 12 holidays by date, like the Christmas look in these photos.",
+        ],
+        flip: "Turn over to see the five steps",
+        backTitle: "Five steps for a guest",
+        backSteps: ["Choose a layout", "Choose a frame", "Take the photos", "Decorate with filters and stickers", "Save the finished print"],
+      },
+      vi: {
+        tagline: "Buồng chụp photobooth ngay trên trình duyệt, làm cho công ty mình thực tập.",
+        body: "Khách chọn bố cục, chọn khung, chụp, trang trí rồi lưu ảnh về máy. Web do hai người làm, mình phụ trách chính phần giao diện.",
+        points: [
+          "Giống buồng chụp thật: rèm kéo ra, mỗi bước một màu phông, cuối cùng ảnh in ra từ khe máy.",
+          "Dùng được từ điện thoại 320px đến màn hình đứng đặt tại quầy.",
+          "Tự đổi giao diện theo 12 dịp lễ, như Giáng sinh trong mấy tấm ảnh này.",
+        ],
+        flip: "Lật ảnh xem năm bước",
+        backTitle: "Năm bước của khách",
+        backSteps: ["Chọn bố cục ảnh", "Chọn khung", "Chụp ảnh", "Trang trí bằng bộ lọc và sticker", "Lưu ảnh"],
       },
     },
   },

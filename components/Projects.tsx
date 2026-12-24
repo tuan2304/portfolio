@@ -32,9 +32,11 @@ export function Projects() {
                     {t.projects.demo}
                   </a>
                 )}
-                <a href={p.repo} target="_blank" rel="noreferrer" className="btn btn-line">
-                  {t.projects.repo}
-                </a>
+                {p.repo && (
+                  <a href={p.repo} target="_blank" rel="noreferrer" className="btn btn-line">
+                    {t.projects.repo}
+                  </a>
+                )}
               </div>
             </div>
           </article>
